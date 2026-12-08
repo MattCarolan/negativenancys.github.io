@@ -4,6 +4,8 @@
   const HEIGHT = 620;
   const TAKEOFF = 532;
   const PIPER_RECORD = 100_000;
+  const COLOR_SCORE = 50_000;
+  const NO_DURATION = .66;
   const BEST_KEY = 'negative-nancys.cloud-hop.best.v1';
   const GRAVITY = 1710;
   const BOUNCE = 683;
@@ -26,10 +28,23 @@
   const recordName = $('record-name');
   const recordScore = $('record-score');
   const personalBest = $('personal-best');
+  const portrait = document.querySelector('.portrait img');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const meadow = new Image();
   meadow.src = new URL('../assets/home.jpg', document.currentScript.src).href;
+  const nancy = new Image();
+  nancy.alt = '';
+  nancy.src = new URL('nancy-hop.png', document.currentScript.src).href;
+  portrait.src = nancy.src;
+  Object.assign(nancy.style, {
+    position: 'absolute',
+    top: '0',
+    left: '0',
+    pointerEvents: 'none',
+    transformOrigin: '0 0',
+  });
+  canvas.after(nancy);
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -40,6 +55,8 @@
   let width = 500;
   let scaleX = 1;
   let scaleY = 1;
+  let cssScaleX = 1;
+  let cssScaleY = 1;
   let mode = 'ready';
   let previousTime = 0;
   let sceneryTime = 0;
@@ -54,11 +71,12 @@
   let highestLanding;
   let lastScore;
   let lastPower;
+  let noUntil;
+  let nancyInColor;
   let best = loadBest();
   let spinRequested = false;
   const keys = new Set();
   const pointers = new Map();
-  const spritePaths = new Map();
   const movement = new Map([['ArrowLeft', 'left'], ['KeyA', 'left'], ['ArrowRight', 'right'], ['KeyD', 'right']]);
 
   function loadBest() {
@@ -81,6 +99,13 @@
   function updateHud() {
     if (score !== lastScore) {
       scoreLabel.textContent = number.format(score);
+      const showColor = score >= COLOR_SCORE;
+      if (showColor !== nancyInColor) {
+        nancyInColor = showColor;
+        const grayscale = showColor ? '' : 'grayscale(1) ';
+        nancy.style.filter = `${grayscale}drop-shadow(0 2px 1px #3c23453d)`;
+        portrait.style.filter = `${grayscale}drop-shadow(0 3px 0 #6b351523)`;
+      }
       lastScore = score;
     }
     if (power !== lastPower) {
@@ -112,6 +137,7 @@
     runTime = 0;
     score = 0;
     power = 0;
+    noUntil = 0;
     highestLanding = TAKEOFF;
     spinRequested = false;
     lastScore = lastPower = -1;
@@ -172,6 +198,7 @@
     spinRequested = false;
     document.querySelectorAll('.is-held').forEach(button => button.classList.remove('is-held'));
     overlay.hidden = next === 'running';
+    nancy.hidden = next === 'over';
     overlay.classList.toggle('in-run', next === 'paused');
     pause.disabled = next === 'ready' || next === 'over';
     pause.title = pause.ariaLabel = next === 'paused' ? 'Resume game' : 'Pause game';
@@ -245,13 +272,21 @@
         player.squash = landing.squash = 1;
         if (landing.y < highestLanding - 1) {
           highestLanding = landing.y;
-          power = Math.min(100, power + 20);
+          if (power < 100) {
+            power = Math.min(100, power + 20);
+            noUntil = runTime + NO_DURATION;
+          }
         }
         scatter(player.x, player.y, '#fffaf0', 8);
       }
     }
 
-    score = Math.max(score, Math.floor((TAKEOFF - player.y) * 2));
+    const peak = Math.max(score, Math.floor((TAKEOFF - player.y) * 2));
+    if (score < COLOR_SCORE && peak >= COLOR_SCORE) {
+      scatter(player.x, player.y - 70, '#fff1a7', 16);
+      scatter(player.x, player.y - 34, '#fdb4e2', 12);
+    }
+    score = peak;
     camera = Math.min(camera, player.y - HEIGHT * .455);
     extendRoute();
     clouds = clouds.filter(cloud => cloud.y < camera + HEIGHT + 90);
@@ -411,89 +446,71 @@
     ctx.restore();
   }
 
-  function shape(path, fill, stroke = '#663720', line = 1.7) {
-    if (!spritePaths.has(path)) spritePaths.set(path, new Path2D(path));
-    const geometry = spritePaths.get(path);
-    ctx.fillStyle = fill;
-    ctx.fill(geometry);
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = line;
-      ctx.lineJoin = 'round';
-      ctx.stroke(geometry);
-    }
-  }
-
-  function oval(x, y, rx, ry, fill, rotation = 0) {
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-
-  function drawTail(boost) {
+  function drawSpinTrail(x, y) {
     ctx.save();
-    ctx.translate(-8, -16);
-    if (boost) {
-      ctx.rotate(.83);
-      ctx.scale(.48 + Math.abs(Math.sin(runTime * 35)) * .55, 1.05);
-    } else {
-      ctx.rotate(Math.sin(runTime * 8) * .075 + clamp(player.vy * .00021, -.18, .17));
+    ctx.translate(x - player.facing * 27, y - 75);
+    ctx.rotate(-.18 * player.facing);
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      const angle = reducedMotion.matches ? i * 1.5 : runTime * 18 + i * 1.5;
+      ctx.ellipse(0, 0, 31 + i * 7, 6 + i * 2, 0, angle, angle + 3.4);
+      ctx.strokeStyle = i === 1 ? '#f6ac66dc' : '#fff0b5e6';
+      ctx.lineWidth = 3 - i * .65;
+      ctx.stroke();
     }
-    const fur = ctx.createLinearGradient(-47, -57, -4, 3);
-    fur.addColorStop(0, '#eaa052');
-    fur.addColorStop(.49, '#b8602e');
-    fur.addColorStop(1, '#8d4327');
-    shape('M5 0C-10 7-35 0-43-17C-47-23-47-32-51-36L-46-34C-46-47-36-56-22-56C-9-56-4-45-6-38C-8-27-20-24-22-32C-23-36-19-37-18-38C-27-40-33-27-25-18C-17-8-8-8 4-13Z', fur);
-    shape('M-42-37C-39-50-24-54-16-46C-26-49-34-42-37-31C-37-23-34-14-25-9C-38-12-46-26-42-37Z', '#ffd79d52', null);
     ctx.restore();
   }
 
   function drawNancy(x, y, idle = false) {
-    const boost = !idle && player.boost > 0;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(player.facing * (1 + player.squash * .07), 1 - player.squash * .12);
-    if (!idle) ctx.rotate(clamp(player.vx / 2600, -.15, .15) * player.facing);
+    const boosting = !idle && player.boost > 0;
+    const squash = player.squash * .09;
+    const tilt = idle ? 0 : clamp(player.vx / 2600, -.13, .13);
+    const whirl = boosting && !reducedMotion.matches ? Math.sin(runTime * 33) * .095 : 0;
+    nancy.style.transform =
+      `translate(${x * cssScaleX}px, ${y * cssScaleY}px) rotate(${tilt + whirl}rad) ` +
+      `scale(${player.facing * (1 + squash)}, ${1 - squash}) ` +
+      `translate(${-60 * cssScaleX}px, ${-106 * cssScaleY}px)`;
+    if (boosting) drawSpinTrail(x, y);
+  }
 
-    if (boost) {
-      ctx.save();
-      ctx.translate(-11, -57);
-      ctx.rotate(-.16);
-      for (let i = 0; i < 3; i++) {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 35 + i * 6, 6 + i * 2, 0, runTime * 13 + i * 1.5, runTime * 13 + i * 1.5 + 2.8);
-        ctx.strokeStyle = i === 1 ? '#f6ac66dc' : '#fff0b5e6';
-        ctx.lineWidth = 3 - i * .65;
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    drawTail(boost);
-    shape('M-10-15Q-16-10-12-4Q-8-2-3-8L1-14M6-13Q8-8 12-4Q16-1 21-4Q23-7 16-11L15-19', '#ba6737');
-    shape('M-7-9Q-15-7-14-2Q-12 2-7-1L-1-6M13-9Q15-6 21-7Q24-6 22-2Q16 2 11-3', '#403036');
-    shape('M-4-33Q-15-34-19-46Q-20-50-17-50Q-13-50-12-45L-5-41M14-35Q21-39 24-47Q29-50 30-46Q29-36 20-31', '#fff0d8');
-    shape('M-20-45Q-23-50-21-53Q-17-54-15-50L-13-45M24-46Q25-52 28-53Q31-53 31-49Q31-44 27-42', '#e8a767');
-    shape('M-3-38Q4-40 14-39Q18-35 16-28Q15-20 20-14Q9-8-11-13Q-5-23-6-31Z', '#37303b');
-    shape('M-3-38Q4-40 14-39L14-34Q10-32 8-35Q3-30-2-34Z', '#fff2dc', '#6e5545', 1);
-    shape('M-13-59Q-21-73-15-83Q-10-82-3-68M14-67Q20-81 26-81Q32-75 24-60', '#b56038');
-    shape('M-12-66Q-17-74-14-78Q-10-77-7-69M19-68Q24-76 26-77Q27-72 23-65', '#f5b27d', null);
-    shape('M-18-58Q-19-70-4-74Q14-80 26-68Q31-62 29-54Q29-49 34-50Q32-45 26-44Q23-35 11-34Q-2-32-12-40L-17-38L-17-44Q-25-43-26-49Q-21-48-19-53Z', '#ad5631');
-    shape('M-13-55Q-2-63 6-60Q16-64 23-57L25-51Q26-43 19-39Q10-33 0-38Q-12-39-15-48Z', '#f6bb7a');
-    shape('M-17-59Q-10-72 4-73Q22-75 28-61Q25-52 19-48Q23-55 20-61Q14-55 8-54Q11-59 9-62Q3-56-3-54L-3-59Q-9-51-15-50Q-14-54-17-59Z', '#c97239');
-    oval(-3, -50, 4.35, 2.7, '#fff5dc', .16);
-    oval(15, -51, 4.7, 2.9, '#fff5dc', -.18);
-    oval(-1, -50.3, 1.8, 2.25, '#402633');
-    oval(17, -51, 1.9, 2.35, '#402633');
-    oval(7, -45.8, 2, 1.25, '#5d3228');
+  function drawNoBubble(x, y) {
+    const remaining = noUntil - runTime;
+    if (remaining <= 0) return;
+
+    const side = x + 104 > width ? -1 : 1;
+    const centerX = clamp(x + side * 43, 29, width - 29);
+    const centerY = Math.max(85, y - 117);
+    const motion = !reducedMotion.matches;
+    const scale = motion ? 1 + .1 * Math.sin(clamp((NO_DURATION - remaining) / .15, 0, 1) * Math.PI) : 1;
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = motion ? Math.min(1, remaining / .12) : 1;
     ctx.beginPath();
-    ctx.moveTo(4, -42);
-    ctx.quadraticCurveTo(8, -38, 13, -43);
-    ctx.lineWidth = 1.35;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#783a2a';
+    const tailBase = side === 1 ? -6 : 17;
+    ctx.moveTo(-15, -16);
+    ctx.lineTo(15, -16);
+    ctx.quadraticCurveTo(27, -16, 27, 0);
+    ctx.quadraticCurveTo(27, 16, 17, 16);
+    ctx.lineTo(tailBase, 16);
+    ctx.lineTo(-side * 18, 25);
+    ctx.lineTo(tailBase - 11, 16);
+    ctx.lineTo(-17, 16);
+    ctx.quadraticCurveTo(-27, 16, -27, 0);
+    ctx.quadraticCurveTo(-27, -16, -15, -16);
+    ctx.closePath();
+    ctx.fillStyle = '#fff9ec';
+    ctx.strokeStyle = '#553a6d';
+    ctx.lineWidth = 1.8;
+    ctx.fill();
     ctx.stroke();
-    oval(20, -46, 2.7, 1.25, '#ed9d6c');
+
+    ctx.fillStyle = '#362450';
+    ctx.font = '800 20px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('No!', 0, 1);
     ctx.restore();
   }
 
@@ -510,6 +527,7 @@
       drawNancy(width * .49, TAKEOFF, true);
     } else if (mode !== 'over') {
       drawNancy(player.x, player.y - camera);
+      drawNoBubble(player.x, player.y - camera);
     }
   }
 
@@ -523,6 +541,10 @@
     canvas.height = Math.round(rect.height * ratio);
     scaleX = canvas.width / width;
     scaleY = canvas.height / HEIGHT;
+    cssScaleX = rect.width / width;
+    cssScaleY = rect.height / HEIGHT;
+    nancy.style.width = `${108 * cssScaleX}px`;
+    nancy.style.height = `${108 * cssScaleY}px`;
     if (mode === 'ready') reset();
     else if (formerWidth !== width) {
       player.x = clamp(player.x * width / formerWidth, 19, width - 19);
