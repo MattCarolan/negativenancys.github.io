@@ -5,45 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fcf4df">
-  <title>Nancy's Cloud Hop | Negative Nancys</title>
+  <title>Nancy&rsquo;s Cloud Hop | Negative Nancys</title>
   <link rel="icon" href="../assets/flower.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="cloud-hop.css">
-  <script src="cloud-hop.js" defer></script>
+  <link rel="stylesheet" href="cloud-hop.css?v=2">
+  <script src="cloud-hop.js?v=2" defer></script>
 </head>
 <body>
   <main class="layout">
     <header class="intro">
       <div class="brand"><img src="../assets/flower.svg" alt="" width="28" height="28"> Negative Nancys</div>
-      <h1>Nancy's<br> <em>Cloud Hop</em></h1>
+      <h1>Nancy&rsquo;s<br> <em>Cloud Hop</em></h1>
       <p class="description">Bounce from cloud to cloud. When her tail is charged, give Nancy a spin and see how high she can fly!</p>
       <div class="record" aria-label="High scores">
-        <div class="medal" aria-hidden="true">?</div>
+        <div class="medal" aria-hidden="true">&#10022;</div>
         <div><span class="record-label">Sky record</span><strong id="record-name">Piper</strong></div>
         <strong id="record-score">100,000</strong>
         <div class="personal"><span>Your best</span><strong id="personal-best">0</strong></div>
       </div>
       <div class="keyboard-guide" aria-label="Keyboard controls">
-        <div><kbd></kbd><kbd></kbd><span>Steer</span></div>
+        <div><kbd>&larr;</kbd><kbd>&rarr;</kbd><span>Steer</span></div>
         <div><kbd>Space</kbd><span>Tail spin</span></div>
       </div>
     </header>
 
     <section class="game" aria-label="Cloud hopping game">
       <div class="frame" id="frame">
-        <canvas id="sky" aria-label="Nancy's cloud climb" aria-describedby="instructions">Play on a browser that supports canvas.</canvas>
+        <canvas id="sky" aria-label="Nancy&rsquo;s cloud climb" aria-describedby="instructions">Play on a browser that supports canvas.</canvas>
         <div class="hud">
           <div class="score"><span>Score</span><strong id="score">0</strong></div>
           <div class="meter" id="meter">
             <div class="meter-label"><span>Tail power</span><span id="power-label">0%</span></div>
             <progress id="power" aria-label="Tail power" max="100" value="0"></progress>
           </div>
-          <button class="pause" id="pause" type="button" aria-label="Pause game" title="Pause game" disabled><span aria-hidden="true">?</span></button>
+          <button class="pause" id="pause" type="button" aria-label="Pause game" title="Pause game" disabled><span aria-hidden="true">&#8545;</span></button>
         </div>
 
         <div class="overlay" id="overlay" aria-labelledby="overlay-title">
           <div class="start-card">
             <div class="portrait" aria-hidden="true">
-              <span class="portrait-star left">?</span><span class="portrait-star right">?</span>
+              <span class="portrait-star left">&#10023;</span><span class="portrait-star right">&#10022;</span>
               <img src="../assets/nancy-cafe.png" alt="" width="128" height="142" fetchpriority="high">
             </div>
             <h2 id="overlay-title" tabindex="-1">Up we go!</h2>
@@ -55,10 +55,10 @@
 
       <div class="controls" aria-label="On-screen controls">
         <div class="steer">
-          <button id="left" class="direction" type="button" aria-label="Steer left"><span aria-hidden="true"></span></button>
-          <button id="right" class="direction" type="button" aria-label="Steer right"><span aria-hidden="true"></span></button>
+          <button id="left" class="direction" type="button" aria-label="Steer left"><span aria-hidden="true">&larr;</span></button>
+          <button id="right" class="direction" type="button" aria-label="Steer right"><span aria-hidden="true">&rarr;</span></button>
         </div>
-        <button id="spin" class="spin" type="button" aria-label="Tail spin" disabled><span aria-hidden="true">?</span> Tail spin</button>
+        <button id="spin" class="spin" type="button" aria-label="Tail spin" disabled><span aria-hidden="true">&#10022;</span> Tail spin</button>
       </div>
     </section>
   </main>
