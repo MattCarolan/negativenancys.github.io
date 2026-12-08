@@ -1,6 +1,27 @@
 (() => {
   'use strict';
 
+  const gameUrl = new URL('./', document.currentScript.src);
+  if (location.origin !== gameUrl.origin) {
+    location.replace(gameUrl.href);
+    return;
+  }
+
+  const homeUrl = new URL('../', gameUrl);
+  const referrer = new URL(document.referrer || gameUrl.href);
+  const fromHunt = location.hash === '#acorn-reward' && referrer.origin === homeUrl.origin &&
+    (referrer.pathname === homeUrl.pathname || referrer.pathname === new URL('index.html', homeUrl).pathname);
+  if (fromHunt) history.replaceState(null, '', gameUrl.href);
+
+  if (!cloudHopAccess.isUnlocked() && !fromHunt) {
+    document.getElementById('cloud-hop-locked').hidden = false;
+    addEventListener('pageshow', event => {
+      if (event.persisted && cloudHopAccess.isUnlocked()) location.reload();
+    });
+    return;
+  }
+  document.getElementById('cloud-hop-game').hidden = false;
+
   const HEIGHT = 620;
   const TAKEOFF = 532;
   const PIPER_RECORD = 100_000;

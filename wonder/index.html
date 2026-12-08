@@ -7,11 +7,19 @@
   <meta name="theme-color" content="#fcf4df">
   <title>Nancy&rsquo;s Cloud Hop | Negative Nancys</title>
   <link rel="icon" href="../assets/flower.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="cloud-hop.css?v=3">
-  <script src="cloud-hop.js?v=3" defer></script>
+  <link rel="stylesheet" href="cloud-hop.css?v=4">
+  <script src="../acorn-unlock.js" defer></script>
+  <script src="cloud-hop.js?v=4" defer></script>
 </head>
 <body>
-  <main class="layout">
+  <main class="game-lock" id="cloud-hop-locked" aria-labelledby="cloud-hop-lock-title" hidden>
+    <section class="start-card">
+      <h2 id="cloud-hop-lock-title">A secret in the sky</h2>
+      <p>Find three hidden acorns on Negative Nancys to unlock Nancy&rsquo;s Cloud Hop.</p>
+      <a class="primary" href="../">Go to Negative Nancys</a>
+    </section>
+  </main>
+  <main class="layout" id="cloud-hop-game" hidden>
     <header class="intro">
       <div class="brand"><img src="../assets/flower.svg" alt="" width="28" height="28"> Negative Nancys</div>
       <h1>Nancy&rsquo;s<br> <em>Cloud Hop</em></h1>

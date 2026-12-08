@@ -10,3 +10,31 @@
 .acorn-world{right:max(20px,calc((100% - 1144px)/2))}
 .curious-butterfly.is-near-acorn{visibility:hidden;pointer-events:none}
 @media(max-width:700px){.acorn-world{right:16px;bottom:12px}}
+
+.acorn-basket {
+  bottom: max(15px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 32px);
+  flex-wrap: wrap;
+}
+.acorn-reward {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 18px;
+  padding: 5px 11px;
+  background: #385d48;
+  color: #fff9ec;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.acorn-reward[hidden] { display: none; }
+.acorn-reward:hover { background: #284d39; color: #fff9ec; }
+.acorn-reward:focus-visible { outline: 2px solid #284d39; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .acorn-basket {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 20px);
+    gap: 7px;
+  }
+}

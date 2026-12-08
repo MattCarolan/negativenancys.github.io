@@ -105,3 +105,13 @@ progress::-moz-progress-bar { background: #8653c8; border-radius: 9px; }
 
 @media (max-width: 360px) { .hud { grid-template-columns: 1fr minmax(90px, 110px) 40px; } .pause { width: 40px; } .score { min-width: 70px; } }
 @media (max-height: 580px) and (max-width: 780px) { .portrait { display: none; } }
+
+.game-lock {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+}
+.game-lock .start-card { width: min(370px, 100%); padding: 28px 22px; }
+.game-lock .primary { display: inline-grid; place-items: center; text-decoration: none; }
+.game-lock .primary:focus-visible { outline: 3px solid #2c5085; outline-offset: 4px; }

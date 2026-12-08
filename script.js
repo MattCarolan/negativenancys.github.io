@@ -163,7 +163,10 @@ try {
   const stored = JSON.parse(sessionStorage.getItem('nancy-acorns-v1') || '[]');
   if (Array.isArray(stored)) stored.filter(id => acornIds.has(id)).forEach(id => foundAcorns.add(id));
 } catch { /* The hunt still works when browser storage is unavailable. */ }
+const cloudHopAcorns = 3;
 const acornBasket = document.getElementById('acorn-basket');
+const acornReward = document.getElementById('acorn-reward');
+let cloudHopUnlocked = cloudHopAccess.isUnlocked();
 const restartHunt = document.getElementById('restart-hunt');
 function showAcornProgress() {
   acornButtons.forEach(button => {
@@ -171,23 +174,35 @@ function showAcornProgress() {
     button.classList.toggle('is-found', found);
     button.disabled = found;
   });
-  acornBasket.hidden = foundAcorns.size === 0;
+  const justUnlocked = !cloudHopUnlocked && foundAcorns.size >= cloudHopAcorns;
+  if (justUnlocked) {
+    cloudHopUnlocked = true;
+    if (!cloudHopAccess.unlock()) acornReward.hash = 'acorn-reward';
+  }
+  acornBasket.hidden = foundAcorns.size === 0 && !cloudHopUnlocked;
+  acornReward.hidden = !cloudHopUnlocked;
   document.getElementById('acorn-count').textContent = `${foundAcorns.size} / ${acornButtons.length} found`;
   restartHunt.hidden = foundAcorns.size !== acornButtons.length;
   try { sessionStorage.setItem('nancy-acorns-v1', JSON.stringify([...foundAcorns])); } catch {}
+  return justUnlocked;
 }
 acornButtons.forEach(button => {
   button.addEventListener('click', () => {
     if (foundAcorns.has(button.dataset.acorn)) return;
+    const wasFocused = document.activeElement === button;
     foundAcorns.add(button.dataset.acorn);
     const rect = button.getBoundingClientRect();
-    showAcornProgress();
+    const justUnlocked = showAcornProgress();
     const complete = foundAcorns.size === acornButtons.length;
-    scatterNature(rect.left + rect.width / 2, rect.top, complete);
-    announceDiscovery(complete ? 'All five! You stayed curious!' : `You found an acorn! ${foundAcorns.size} of ${acornButtons.length}.`, complete ? 5000 : 2400);
-    // Keep keyboard users near the discovery rather than losing focus to the page.
-    if (document.activeElement === button) {
-      if (complete) restartHunt.focus({preventScroll:true});
+    const celebrate = justUnlocked || complete;
+    scatterNature(rect.left + rect.width / 2, rect.top, celebrate);
+    const message = justUnlocked ? 'You unlocked Nancy’s Cloud Hop!' :
+      complete ? 'All five! You stayed curious!' : `You found an acorn! ${foundAcorns.size} of ${acornButtons.length}.`;
+    announceDiscovery(message, celebrate ? 5000 : 2400);
+    // Keep focus useful when the collected acorn is disabled.
+    if (wasFocused) {
+      if (justUnlocked) acornReward.focus({preventScroll:true});
+      else if (complete) restartHunt.focus({preventScroll:true});
       else {
         const nextControl = button.parentElement.querySelector('button:not(:disabled), a[href]');
         if (nextControl) nextControl.focus({preventScroll:true});
