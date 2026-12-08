@@ -177,8 +177,10 @@ function showAcornProgress() {
   const justUnlocked = !cloudHopUnlocked && foundAcorns.size >= cloudHopAcorns;
   if (justUnlocked) {
     cloudHopUnlocked = true;
-    if (!cloudHopAccess.unlock()) acornReward.hash = 'acorn-reward';
+    cloudHopAccess.unlock();
   }
+  // A new tab has its own session storage, so pass the reward from the hunt when needed.
+  acornReward.hash = cloudHopUnlocked && !cloudHopAccess.isPersisted() ? 'acorn-reward' : '';
   acornBasket.hidden = foundAcorns.size === 0 && !cloudHopUnlocked;
   acornReward.hidden = !cloudHopUnlocked;
   document.getElementById('acorn-count').textContent = `${foundAcorns.size} / ${acornButtons.length} found`;

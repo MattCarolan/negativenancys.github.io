@@ -11,7 +11,10 @@
   const referrer = new URL(document.referrer || gameUrl.href);
   const fromHunt = location.hash === '#acorn-reward' && referrer.origin === homeUrl.origin &&
     (referrer.pathname === homeUrl.pathname || referrer.pathname === new URL('index.html', homeUrl).pathname);
-  if (fromHunt) history.replaceState(null, '', gameUrl.href);
+  if (fromHunt) {
+    cloudHopAccess.unlock();
+    history.replaceState(null, '', gameUrl.href);
+  }
 
   if (!cloudHopAccess.isUnlocked() && !fromHunt) {
     document.getElementById('cloud-hop-locked').hidden = false;

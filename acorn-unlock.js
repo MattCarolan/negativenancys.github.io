@@ -1,13 +1,20 @@
 const cloudHopAccess = (() => {
   const unlockKey = 'nancy-cloud-hop-unlocked-v1';
 
-  function isUnlocked() {
-    for (const name of ['localStorage', 'sessionStorage']) {
-      try {
-        if (window[name].getItem(unlockKey) === '1') return true;
-      } catch { /* The browser can block storage. */ }
+  function hasUnlock(name) {
+    try {
+      return window[name].getItem(unlockKey) === '1';
+    } catch {
+      return false;
     }
-    return false;
+  }
+
+  function isPersisted() {
+    return hasUnlock('localStorage');
+  }
+
+  function isUnlocked() {
+    return isPersisted() || hasUnlock('sessionStorage');
   }
 
   function unlock() {
@@ -20,5 +27,5 @@ const cloudHopAccess = (() => {
     return false;
   }
 
-  return { isUnlocked, unlock };
+  return { isUnlocked, isPersisted, unlock };
 })();
