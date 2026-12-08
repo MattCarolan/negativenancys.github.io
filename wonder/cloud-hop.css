@@ -62,7 +62,7 @@ progress::-moz-progress-bar { background: #8653c8; border-radius: 9px; }
 .overlay { display: grid; place-items: center; position: absolute; z-index: 1; inset: 0; padding: 65px 13px 12px; background: linear-gradient(0deg, #30295418, #6371a111); }
 .start-card { position: relative; width: min(310px, 100%); text-align: center; padding: 16px 17px 23px; border: 1px solid #f3dec2; border-radius: 25px; background: #fff9ec; box-shadow: 0 7px 0 #51446f31, 0 13px 37px #3647793b; }
 .portrait { height: 106px; width: 106px; position: relative; margin: -1px auto 6px; border-radius: 50%; background: radial-gradient(circle at 53% 42%, #fff8d4, #eedcff 72%); }
-.portrait img { position: absolute; width: 108px; height: auto; left: 1px; bottom: 2px; filter: grayscale(1) drop-shadow(0 3px 0 #6b351523); }
+.portrait img { position: absolute; width: 108px; height: auto; left: 1px; bottom: 2px; filter: drop-shadow(0 3px 0 #6b351523); }
 .portrait-star { position: absolute; color: #9d62ca; font-size: 1.65rem; }
 .portrait-star.left { left: -25px; bottom: 17px; }
 .portrait-star.right { top: 2px; right: -20px; color: #ad6c22; }

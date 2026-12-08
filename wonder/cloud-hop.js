@@ -57,16 +57,21 @@
 
   const meadow = new Image();
   meadow.src = new URL('../assets/home.jpg', document.currentScript.src).href;
+  const grumpySprite = new URL('nancy-grumpy.png', gameUrl).href;
+  const joyfulSprite = new Image();
+  joyfulSprite.fetchPriority = 'low';
+  joyfulSprite.src = new URL('nancy-hop.png', gameUrl).href;
   const nancy = new Image();
   nancy.alt = '';
-  nancy.src = new URL('nancy-hop.png', document.currentScript.src).href;
-  portrait.src = nancy.src;
+  nancy.src = grumpySprite;
+  portrait.src = grumpySprite;
   Object.assign(nancy.style, {
     position: 'absolute',
     top: '0',
     left: '0',
     pointerEvents: 'none',
     transformOrigin: '0 0',
+    filter: 'drop-shadow(0 2px 1px #3c23453d)',
   });
   canvas.after(nancy);
 
@@ -96,7 +101,6 @@
   let lastScore;
   let lastPower;
   let noUntil;
-  let nancyInColor;
   let best = loadBest();
   let spinRequested = false;
   const keys = new Set();
@@ -123,12 +127,10 @@
   function updateHud() {
     if (score !== lastScore) {
       scoreLabel.textContent = number.format(score);
-      const showColor = score >= COLOR_SCORE;
-      if (showColor !== nancyInColor) {
-        nancyInColor = showColor;
-        const grayscale = showColor ? '' : 'grayscale(1) ';
-        nancy.style.filter = `${grayscale}drop-shadow(0 2px 1px #3c23453d)`;
-        portrait.style.filter = `${grayscale}drop-shadow(0 3px 0 #6b351523)`;
+      const sprite = score >= COLOR_SCORE ? joyfulSprite.src : grumpySprite;
+      if (nancy.src !== sprite) {
+        nancy.src = sprite;
+        portrait.src = sprite;
       }
       lastScore = score;
     }
