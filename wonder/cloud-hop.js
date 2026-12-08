@@ -29,7 +29,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const meadow = new Image();
-  meadow.src = '../assets/home.jpg';
+  meadow.src = new URL('../assets/home.jpg', document.currentScript.src).href;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const mix = (a, b, t) => a + (b - a) * t;
