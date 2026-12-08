@@ -18,11 +18,11 @@ button:focus-visible { outline: 3px solid #2c5085; outline-offset: 4px; }
 [hidden] { display: none !important; }
 
 .layout { width: min(1260px, 100%); margin: 0 auto; padding: clamp(26px, 5vw, 75px) clamp(20px, 4.5vw, 62px) 32px; display: grid; grid-template-columns: minmax(230px, 310px) minmax(0, 1fr); align-items: start; gap: clamp(26px, 4vw, 63px); }
-.intro { padding-top: 15px; }
+.intro { padding-top: 15px; container-type: inline-size; }
 .brand { display: flex; align-items: center; gap: 9px; font-size: .93rem; color: #524069; font-weight: 800; letter-spacing: .01em; }
 .brand img { flex: none; }
 h1, h2, p { margin: 0; }
-h1 { font-family: Georgia, serif; font-size: clamp(3.45rem, 5.3vw, 5.15rem); line-height: .92; letter-spacing: -.077em; margin: 31px 0 22px; text-wrap: nowrap; }
+h1 { font-family: Georgia, serif; font-size: clamp(2.85rem, 20.5cqi, 4.2rem); line-height: .94; letter-spacing: -.077em; margin: 31px 0 22px; text-wrap: nowrap; }
 h1 em { color: var(--purple); font-weight: 700; }
 .description { color: var(--muted); max-width: 30ch; font-size: 1.025rem; line-height: 1.55; }
 
