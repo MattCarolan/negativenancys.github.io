@@ -175,7 +175,7 @@
     overlay.classList.toggle('in-run', next === 'paused');
     pause.disabled = next === 'ready' || next === 'over';
     pause.title = pause.ariaLabel = next === 'paused' ? 'Resume game' : 'Pause game';
-    pause.firstElementChild.textContent = next === 'paused' ? '?' : '?';
+    pause.firstElementChild.textContent = next === 'paused' ? '\u25b6' : '\u2161';
     updateHud();
   }
 
@@ -201,7 +201,7 @@
     }
     setMode('over');
     title.textContent = newRecord ? 'New sky record!' : 'Back to earth!';
-    instructions.textContent = `${number.format(score)} points${personal && !newRecord ? ' � New personal best!' : ''}`;
+    instructions.textContent = `${number.format(score)} points${personal && !newRecord ? ' \u00b7 New personal best!' : ''}`;
     start.textContent = 'Climb again';
     start.focus({ preventScroll: true });
   }
